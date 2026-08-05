@@ -112,9 +112,18 @@ code-reviewer/
 | `skillforge tune <name>` | Improve loop |
 | `skillforge status <name>` | Versions + scores |
 | `skillforge list` | All labs |
-| `skillforge export <name>` | Write portable package |
+| `skillforge export <name>` | Write portable package (+ `INSTALL.md`) |
 | `skillforge report <name>` | Write/open HTML report |
 | `skillforge dry-run <name>` | Score with fixture/mock (no API) |
+| `skillforge doctor` | Config health (home, labs, API, model) |
+
+Check local config without hitting the network:
+
+```bash
+skillforge doctor
+```
+
+Export includes `INSTALL.md` with install paths for Claude Code, Codex, Cursor, and opencode.
 
 ## How scoring works
 

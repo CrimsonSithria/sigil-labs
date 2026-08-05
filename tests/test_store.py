@@ -55,3 +55,8 @@ def test_export(tmp_path, monkeypatch):
     assert (out / "evals" / "cases.jsonl").is_file()
     forge = json.loads((out / "FORGE.json").read_text())
     assert forge["name"] == "exp"
+    install = (out / "INSTALL.md").read_text(encoding="utf-8")
+    assert "Claude Code" in install
+    assert "Codex" in install
+    assert "Cursor" in install
+    assert "opencode" in install

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from skillforge import __version__
 from skillforge.draft import draft_skill_md, skill_from_import
+from skillforge.doctor import run_doctor
 from skillforge.evals import format_cases, generate_cases
 from skillforge.llm import LLMClient
 from skillforge.loop import tune_lab
@@ -83,9 +84,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("name")
     p.add_argument("--max-rounds", type=int, default=2)
 
+    p = sub.add_parser("doctor", help="Print config health (home, labs, API, model)")
+
     args = parser.parse_args(argv)
     if args.home:
         os.environ["SKILLFORGE_HOME"] = args.home
+
+    # doctor needs no LLM client
+    if args.cmd == "doctor":
+        try:
+            return run_doctor()
+        except Exception as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
 
     mock = bool(args.mock or args.cmd == "dry-run")
     client = LLMClient(mock=mock)

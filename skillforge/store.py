@@ -259,6 +259,8 @@ class LabStore:
         return path
 
     def export_package(self, out_dir: Path, version: int | None = None) -> Path:
+        from skillforge.export_install import install_md
+
         meta = self.read_meta()
         ver = version if version is not None else meta.best_version or meta.current_version
         if ver <= 0:
@@ -288,6 +290,7 @@ class LabStore:
         (out / "FORGE.json").write_text(
             json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
         )
+        (out / "INSTALL.md").write_text(install_md(meta.name), encoding="utf-8")
         return out
 
 
