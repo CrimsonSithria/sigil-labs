@@ -38,6 +38,11 @@ Need API for live runs (`SIGIL_API_KEY` or OpenAI/DeepSeek key). Offline: `sigil
 | Export | `sigil export <slug> --out <dir>` |
 | Report | `sigil report <slug> [--open]` |
 | Docs/skills install | `sigil setup [--path .] [--skills]` |
+| Queue add | `sigil queue add <labs…> [--job run\|tune\|full]` |
+| Queue drain | `sigil queue drain --workers N` |
+| Batch parallel | `sigil batch <labs…> --workers N` |
+
+Parallel: multiple **labs** via queue/batch; multiple **cases** inside a lab via `--case-workers` / `SIGIL_CASE_WORKERS`.
 
 Global flags: `--mock`, `--home <dir>`, `--version`.
 

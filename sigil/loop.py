@@ -26,6 +26,7 @@ def tune_lab(
     client: LLMClient | None = None,
     max_rounds: int | None = None,
     threshold: float | None = None,
+    case_workers: int | None = None,
 ) -> TuneResult:
     client = client or LLMClient()
     meta = store.read_meta()
@@ -44,7 +45,7 @@ def tune_lab(
         store.write_meta(meta)
 
     accepted: list[int] = []
-    last_score = run_lab(store, client=client)
+    last_score = run_lab(store, client=client, case_workers=case_workers)
     best = last_score.with_skill_mean
     if last_score.with_skill_mean >= threshold:
         meta = store.read_meta()
@@ -71,7 +72,9 @@ def tune_lab(
         meta.current_version = next_ver
         store.write_meta(meta)
 
-        candidate_score = run_lab(store, client=client, version=next_ver)
+        candidate_score = run_lab(
+            store, client=client, version=next_ver, case_workers=case_workers
+        )
 
         if candidate_score.with_skill_mean > best:
             # accept
@@ -114,7 +117,9 @@ def tune_lab(
     store.write_meta(meta)
     # final score should reflect best version
     if meta.best_version:
-        final = run_lab(store, client=client, version=meta.best_version)
+        final = run_lab(
+            store, client=client, version=meta.best_version, case_workers=case_workers
+        )
     else:
         final = last_score
     return TuneResult(

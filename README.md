@@ -120,6 +120,31 @@ create / import  →  draft-evals  →  lock-evals  →  run  →  tune  →  ex
 | `sigil dry-run <name>` | Offline mock pipeline |
 | `sigil doctor` | Config health |
 | `sigil setup` | Write `cloud.md` + `AGENTS.md`/`agent.md`; install harness skills |
+| `sigil queue add <labs…>` | Enqueue labs (`--job run\|tune\|full`) |
+| `sigil queue list` | Show queue |
+| `sigil queue drain --workers N` | Run pending jobs in parallel |
+| `sigil batch <labs…>` | Enqueue + drain in one shot |
+| `sigil run --case-workers N` | Parallel eval cases inside one lab |
+
+### Parallel queue
+
+Labs are independent — run many at once:
+
+```bash
+# enqueue then drain
+sigil queue add skill-a skill-b skill-c --job run
+sigil queue drain --workers 4
+
+# one-shot batch
+sigil --mock batch skill-a skill-b skill-c --workers 3 --job full
+
+# within one lab, parallelize cases
+sigil run my-skill --case-workers 3
+```
+
+Env: `SIGIL_QUEUE_WORKERS` (default 4), `SIGIL_CASE_WORKERS` (default 2).
+
+Jobs live in `$SIGIL_HOME/queue/jobs.json`.
 
 ### Install also refreshes docs + agent skills
 

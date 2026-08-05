@@ -60,11 +60,86 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("run", help="Score current skill vs base model")
     p.add_argument("name")
     p.add_argument("--version", type=int, default=None)
+    p.add_argument(
+        "--case-workers",
+        type=int,
+        default=None,
+        help="Parallel eval cases within this lab (default SIGIL_CASE_WORKERS or 2)",
+    )
 
     p = sub.add_parser("tune", help="Improve loop until ship threshold or max rounds")
     p.add_argument("name")
     p.add_argument("--max-rounds", type=int, default=None)
     p.add_argument("--threshold", type=float, default=None)
+    p.add_argument(
+        "--case-workers",
+        type=int,
+        default=None,
+        help="Parallel eval cases within each score pass",
+    )
+
+    # Queue + parallel batch
+    p = sub.add_parser("queue", help="Job queue (add / list / drain / clear)")
+    qsub = p.add_subparsers(dest="queue_cmd", required=True)
+
+    qa = qsub.add_parser("add", help="Enqueue one or more labs")
+    qa.add_argument("labs", nargs="+", help="Lab names")
+    qa.add_argument(
+        "--job",
+        choices=["run", "tune", "full"],
+        default="run",
+        help="run=score, tune=improve loop, full=draft+lock if needed then run",
+    )
+    qa.add_argument("--priority", type=int, default=0)
+    qa.add_argument(
+        "--case-workers",
+        type=int,
+        default=None,
+        help="Per-lab parallel cases (default SIGIL_CASE_WORKERS)",
+    )
+
+    qsub.add_parser("list", help="List queue jobs")
+
+    qd = qsub.add_parser("drain", help="Run pending jobs in parallel")
+    qd.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Parallel jobs (default SIGIL_QUEUE_WORKERS or 4)",
+    )
+
+    qc = qsub.add_parser("clear", help="Clear jobs from queue")
+    qc.add_argument(
+        "--status",
+        choices=["pending", "done", "failed", "running", "all"],
+        default="done",
+        help="Which jobs to remove (default: done)",
+    )
+
+    p = sub.add_parser(
+        "batch",
+        help="Enqueue labs and drain immediately (parallel)",
+    )
+    p.add_argument("labs", nargs="+", help="Lab names")
+    p.add_argument(
+        "--job",
+        choices=["run", "tune", "full"],
+        default="run",
+    )
+    p.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Parallel jobs (default SIGIL_QUEUE_WORKERS or 4)",
+    )
+    p.add_argument(
+        "--case-workers",
+        type=int,
+        default=None,
+        help="Parallel cases per lab",
+    )
+    p.add_argument("--priority", type=int, default=0)
+    p.add_argument("--max-rounds", type=int, default=None)
 
     p = sub.add_parser("status", help="Show lab status")
     p.add_argument("name")
@@ -120,6 +195,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "setup":
         try:
             return cmd_setup(args)
+        except Exception as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+    if args.cmd == "queue":
+        try:
+            return cmd_queue(args)
+        except Exception as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+    if args.cmd == "batch":
+        try:
+            return cmd_batch(args)
         except Exception as e:
             print(f"error: {e}", file=sys.stderr)
             return 1
@@ -283,7 +370,12 @@ def cmd_lock_evals(args: argparse.Namespace) -> int:
 
 def cmd_run(args: argparse.Namespace, client: LLMClient) -> int:
     store = LabStore(args.name)
-    score = run_lab(store, client=client, version=args.version)
+    score = run_lab(
+        store,
+        client=client,
+        version=args.version,
+        case_workers=args.case_workers,
+    )
     path = write_report(store, score=score)
     _print_score(store.name, score)
     print(f"report: {path}")
@@ -297,6 +389,7 @@ def cmd_tune(args: argparse.Namespace, client: LLMClient) -> int:
         client=client,
         max_rounds=args.max_rounds,
         threshold=args.threshold,
+        case_workers=args.case_workers,
     )
     path = write_report(store, score=result.final_score)
     print(f"tune finished: {result.stopped_reason}")
@@ -305,6 +398,111 @@ def cmd_tune(args: argparse.Namespace, client: LLMClient) -> int:
     _print_score(store.name, result.final_score)
     print(f"report: {path}")
     return 0
+
+
+def cmd_queue(args: argparse.Namespace) -> int:
+    from sigil.queue import JobQueue, default_case_workers, default_workers, drain
+
+    q = JobQueue()
+    if args.queue_cmd == "add":
+        cw = args.case_workers if args.case_workers is not None else default_case_workers()
+        jobs = q.add_many(
+            args.labs,
+            args.job,
+            priority=args.priority,
+            mock=bool(getattr(args, "mock", False)),
+            case_workers=cw,
+        )
+        print(f"queued {len(jobs)} job(s) kind={args.job}")
+        for j in jobs:
+            print(f"  {j.id}  {j.lab}  priority={j.priority}")
+        print("next: sigil queue drain --workers", default_workers())
+        return 0
+
+    if args.queue_cmd == "list":
+        jobs = q.list()
+        if not jobs:
+            print("queue empty")
+            return 0
+        for j in jobs:
+            extra = ""
+            if j.status == "done" and j.result:
+                extra = (
+                    f"  with={j.result.get('with_skill_mean')} "
+                    f"lift={j.result.get('lift')}"
+                )
+            if j.status == "failed":
+                extra = f"  err={j.error[:80]}"
+            print(
+                f"{j.id}  {j.status:8}  {j.kind:4}  {j.lab:40}  "
+                f"pri={j.priority}{extra}"
+            )
+        return 0
+
+    if args.queue_cmd == "drain":
+        workers = args.workers if args.workers is not None else default_workers()
+
+        def _on(job):
+            if job.status == "done":
+                r = job.result
+                print(
+                    f"done  {job.lab}: with={r.get('with_skill_mean')} "
+                    f"base={r.get('without_skill_mean')} lift={r.get('lift')} "
+                    f"ship={r.get('ship_ready')}"
+                )
+            else:
+                print(f"fail  {job.lab}: {job.error}")
+
+        print(f"draining with {workers} worker(s)…")
+        finished = drain(q, workers=workers, on_job=_on)
+        done = sum(1 for j in finished if j.status == "done")
+        failed = sum(1 for j in finished if j.status == "failed")
+        print(f"drain complete: {done} done, {failed} failed, {len(finished)} total")
+        return 0 if failed == 0 else 1
+
+    if args.queue_cmd == "clear":
+        if args.status == "all":
+            n = q.clear()
+        else:
+            n = q.clear(status=args.status)
+        print(f"cleared {n} job(s)")
+        return 0
+
+    print("unknown queue subcommand", file=sys.stderr)
+    return 1
+
+
+def cmd_batch(args: argparse.Namespace) -> int:
+    """Enqueue + drain in one shot."""
+    from sigil.queue import JobQueue, default_case_workers, default_workers, drain
+
+    q = JobQueue()
+    cw = args.case_workers if args.case_workers is not None else default_case_workers()
+    jobs = q.add_many(
+        args.labs,
+        args.job,
+        priority=args.priority,
+        mock=bool(getattr(args, "mock", False)),
+        max_rounds=args.max_rounds,
+        case_workers=cw,
+    )
+    workers = args.workers if args.workers is not None else default_workers()
+    print(f"batch: {len(jobs)} job(s) kind={args.job} workers={workers}")
+
+    def _on(job):
+        tag = "ok" if job.status == "done" else "FAIL"
+        if job.status == "done":
+            r = job.result
+            print(
+                f"  [{tag}] {job.lab}: with={r.get('with_skill_mean')} "
+                f"lift={r.get('lift')} ship={r.get('ship_ready')}"
+            )
+        else:
+            print(f"  [{tag}] {job.lab}: {job.error}")
+
+    finished = drain(q, workers=workers, on_job=_on)
+    failed = sum(1 for j in finished if j.status == "failed")
+    return 0 if failed == 0 else 1
 
 
 def cmd_status(args: argparse.Namespace) -> int:

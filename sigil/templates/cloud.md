@@ -67,6 +67,21 @@ sigil report my-skill --open
 sigil doctor
 ```
 
+## Parallel queue
+
+```bash
+sigil queue add lab-a lab-b lab-c --job run
+sigil queue drain --workers 4
+# or
+sigil batch lab-a lab-b lab-c --workers 4 --job full
+```
+
+| Env | Default | Meaning |
+|-----|---------|---------|
+| `SIGIL_QUEUE_WORKERS` | 4 | Parallel lab jobs |
+| `SIGIL_CASE_WORKERS` | 2 | Parallel eval cases inside one lab |
+
+Queue file: `$SIGIL_HOME/queue/jobs.json`.
 ## Cloud notes
 
 - **No Sigil SaaS** — privacy = local disk under `$SIGIL_HOME`.

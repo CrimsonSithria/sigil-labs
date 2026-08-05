@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 from sigil.judge import grade_output
@@ -33,6 +34,7 @@ def run_lab(
     client: LLMClient | None = None,
     judge_client: LLMClient | None = None,
     version: int | None = None,
+    case_workers: int | None = None,
 ) -> RunScore:
     client = client or LLMClient()
     judge_client = judge_client or client
@@ -49,9 +51,11 @@ def run_lab(
 
     cfg_model = client.model
     judge_model = os.environ.get("SIGIL_JUDGE_MODEL") or client.model
+    if case_workers is None:
+        case_workers = max(1, int(os.environ.get("SIGIL_CASE_WORKERS") or 2))
+    case_workers = max(1, min(case_workers, len(cases) or 1))
 
-    case_results: list[CaseResult] = []
-    for case in cases:
+    def _one(case: EvalCase) -> CaseResult:
         with_out = _run_target(client, case, skill_md=skill_md)
         without_out = _run_target(client, case, skill_md=None)
 
@@ -83,13 +87,24 @@ def run_lab(
         store.write_case_artifact(
             run_id, "without_skill", case.id, without_side.to_dict()
         )
-        case_results.append(
-            CaseResult(
-                case_id=case.id,
-                with_skill=with_side,
-                without_skill=without_side,
-            )
+        return CaseResult(
+            case_id=case.id,
+            with_skill=with_side,
+            without_skill=without_side,
         )
+
+    case_results: list[CaseResult]
+    if case_workers == 1 or len(cases) <= 1:
+        case_results = [_one(c) for c in cases]
+    else:
+        by_id: dict[str, CaseResult] = {}
+        with ThreadPoolExecutor(max_workers=case_workers) as pool:
+            futs = {pool.submit(_one, c): c.id for c in cases}
+            for fut in as_completed(futs):
+                result = fut.result()
+                by_id[result.case_id] = result
+        # stable order matching cases list
+        case_results = [by_id[c.id] for c in cases]
 
     with_mean = _mean([c.with_skill.score for c in case_results])
     without_mean = _mean([c.without_skill.score for c in case_results])
