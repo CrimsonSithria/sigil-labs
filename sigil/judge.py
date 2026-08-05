@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 import re
 
-from skillforge.llm import LLMClient
-from skillforge.models import AssertionResult, EvalCase, SideScore
+from sigil.llm import LLMClient
+from sigil.models import AssertionResult, EvalCase, SideScore
 
 
 JUDGE_SYSTEM = """You are a strict grader for agent skill evaluations.

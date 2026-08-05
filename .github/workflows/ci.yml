@@ -24,7 +24,7 @@ jobs:
       - name: Run tests offline
         env:
           # Ensure no live LLM calls; tests use mock mode
-          SKILLFORGE_API_KEY: ""
+          SIGIL_API_KEY: ""
           OPENAI_API_KEY: ""
           DEEPSEEK_API_KEY: ""
         run: python -m pytest -q

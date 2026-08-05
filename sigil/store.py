@@ -1,4 +1,4 @@
-"""Filesystem lab store under SKILLFORGE_HOME/labs/<name>/."""
+"""Filesystem lab store under SIGIL_HOME/labs/<name>/."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
-from skillforge.models import EvalCase, LabMeta, RunScore
+from sigil.models import EvalCase, LabMeta, RunScore
 
 
 def utc_now() -> str:
@@ -18,7 +18,7 @@ def utc_now() -> str:
 
 
 def home_dir() -> Path:
-    raw = os.environ.get("SKILLFORGE_HOME") or os.path.expanduser("~/.skillforge")
+    raw = os.environ.get("SIGIL_HOME") or os.path.expanduser("~/.sigil")
     return Path(raw).expanduser().resolve()
 
 
@@ -103,7 +103,7 @@ class LabStore:
         self.ensure_layout()
         threshold = ship_threshold
         if threshold is None:
-            threshold = float(os.environ.get("SKILLFORGE_SHIP_THRESHOLD") or 90)
+            threshold = float(os.environ.get("SIGIL_SHIP_THRESHOLD") or 90)
         now = utc_now()
         meta = LabMeta(
             name=self.name,
@@ -259,7 +259,7 @@ class LabStore:
         return path
 
     def export_package(self, out_dir: Path, version: int | None = None) -> Path:
-        from skillforge.export_install import install_md
+        from sigil.export_install import install_md
 
         meta = self.read_meta()
         ver = version if version is not None else meta.best_version or meta.current_version
@@ -287,7 +287,7 @@ class LabStore:
             "status": meta.status,
             "exported_at": utc_now(),
         }
-        (out / "FORGE.json").write_text(
+        (out / "SIGIL.json").write_text(
             json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
         )
         (out / "INSTALL.md").write_text(install_md(meta.name), encoding="utf-8")

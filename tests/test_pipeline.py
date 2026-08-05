@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-from skillforge.draft import draft_skill_md
-from skillforge.evals import generate_cases
-from skillforge.llm import LLMClient
-from skillforge.loop import tune_lab
-from skillforge.report import write_report
-from skillforge.runner import run_lab
-from skillforge.store import LabStore
+from sigil.draft import draft_skill_md
+from sigil.evals import generate_cases
+from sigil.llm import LLMClient
+from sigil.loop import tune_lab
+from sigil.report import write_report
+from sigil.runner import run_lab
+from sigil.store import LabStore
 
 
 def test_mock_end_to_end(tmp_path, monkeypatch):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path))
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path))
     client = LLMClient(mock=True)
 
     skill = draft_skill_md(
@@ -34,13 +34,13 @@ def test_mock_end_to_end(tmp_path, monkeypatch):
     path = write_report(store, score=score)
     assert path.endswith("report.html")
     html = open(path).read()
-    assert "SkillForge" in html
+    assert "Sigil" in html
     assert "code-reviewer" in html
 
 
 def test_tune_monotonic_accept(tmp_path, monkeypatch):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path))
-    monkeypatch.setenv("SKILLFORGE_SHIP_THRESHOLD", "99")
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path))
+    monkeypatch.setenv("SIGIL_SHIP_THRESHOLD", "99")
     client = LLMClient(mock=True)
 
     skill = draft_skill_md(

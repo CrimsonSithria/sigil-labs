@@ -1,4 +1,4 @@
-"""SkillForge CLI."""
+"""Sigil CLI."""
 
 from __future__ import annotations
 
@@ -9,23 +9,23 @@ import shutil
 import sys
 from pathlib import Path
 
-from skillforge import __version__
-from skillforge.draft import draft_skill_md, skill_from_import
-from skillforge.doctor import run_doctor
-from skillforge.evals import format_cases, generate_cases
-from skillforge.llm import LLMClient
-from skillforge.loop import tune_lab
-from skillforge.report import write_report
-from skillforge.runner import run_lab
-from skillforge.store import LabStore, list_labs, parse_skill_frontmatter, slugify
+from sigil import __version__
+from sigil.draft import draft_skill_md, skill_from_import
+from sigil.doctor import run_doctor
+from sigil.evals import format_cases, generate_cases
+from sigil.llm import LLMClient
+from sigil.loop import tune_lab
+from sigil.report import write_report
+from sigil.runner import run_lab
+from sigil.store import LabStore, list_labs, parse_skill_frontmatter, slugify
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="skillforge",
+        prog="sigil",
         description="Lab-tested Agent Skills: draft, lock evals, score, improve, export.",
     )
-    parser.add_argument("--version", action="version", version=f"skillforge {__version__}")
+    parser.add_argument("--version", action="version", version=f"sigil {__version__}")
     parser.add_argument(
         "--mock",
         action="store_true",
@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--home",
-        help="Override SKILLFORGE_HOME lab root",
+        help="Override SIGIL_HOME lab root",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     if args.home:
-        os.environ["SKILLFORGE_HOME"] = args.home
+        os.environ["SIGIL_HOME"] = args.home
 
     # doctor needs no LLM client
     if args.cmd == "doctor":
@@ -147,7 +147,7 @@ def cmd_create(args: argparse.Namespace, client: LLMClient) -> int:
     print(f"  path: {store.root}")
     print(f"  version: v{meta.current_version}")
     print(f"  status: {meta.status}")
-    print("next: skillforge draft-evals", meta.name)
+    print("next: sigil draft-evals", meta.name)
     return 0
 
 
@@ -185,7 +185,7 @@ def cmd_import(args: argparse.Namespace) -> int:
                 shutil.copytree(src, dst)
     print(f"imported lab: {meta.name}")
     print(f"  path: {store.root}")
-    print("next: skillforge draft-evals", meta.name)
+    print("next: sigil draft-evals", meta.name)
     return 0
 
 
@@ -199,7 +199,7 @@ def cmd_draft_evals(args: argparse.Namespace, client: LLMClient) -> int:
     store.write_meta(meta)
     print(f"drafted {len(cases)} cases for {store.name}")
     print(format_cases(cases))
-    print("review, then: skillforge lock-evals", store.name)
+    print("review, then: sigil lock-evals", store.name)
     return 0
 
 
@@ -221,7 +221,7 @@ def cmd_lock_evals(args: argparse.Namespace) -> int:
     print(f"locked {receipt['case_count']} cases for {store.name}")
     print(f"  sha256: {receipt['sha256'][:16]}…")
     print(f"  at: {receipt['locked_at']}")
-    print("next: skillforge run", store.name)
+    print("next: sigil run", store.name)
     return 0
 
 

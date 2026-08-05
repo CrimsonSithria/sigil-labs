@@ -1,9 +1,9 @@
-"""Config health check for SkillForge."""
+"""Config health check for Sigil."""
 
 from __future__ import annotations
 
-from skillforge.llm import config_from_env
-from skillforge.store import home_dir, list_labs
+from sigil.llm import config_from_env
+from sigil.store import home_dir, list_labs
 
 
 def collect_health() -> dict:
@@ -28,7 +28,7 @@ def format_health(health: dict | None = None) -> str:
     h = health if health is not None else collect_health()
     api = "yes" if h["api_key"] else "no"
     lines = [
-        "skillforge doctor",
+        "sigil doctor",
         f"  home:     {h['home']}",
         f"  labs:     {h['lab_count']}",
         f"  api_key:  {api}",

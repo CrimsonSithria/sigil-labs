@@ -5,10 +5,10 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone
 
-from skillforge.judge import grade_output
-from skillforge.llm import LLMClient
-from skillforge.models import CaseResult, EvalCase, RunScore
-from skillforge.store import LabStore
+from sigil.judge import grade_output
+from sigil.llm import LLMClient
+from sigil.models import CaseResult, EvalCase, RunScore
+from sigil.store import LabStore
 
 
 TARGET_SYSTEM_WITH = """You are an AI coding agent. Follow the skill instructions below carefully.
@@ -48,7 +48,7 @@ def run_lab(
     store.create_run_dir(run_id)
 
     cfg_model = client.model
-    judge_model = os.environ.get("SKILLFORGE_JUDGE_MODEL") or client.model
+    judge_model = os.environ.get("SIGIL_JUDGE_MODEL") or client.model
 
     case_results: list[CaseResult] = []
     for case in cases:

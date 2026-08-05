@@ -81,6 +81,6 @@ cp -R ./* .opencode/skills/{name}/
 After install, the skill directory must contain `SKILL.md` with YAML frontmatter
 (`name`, `description`). Optional: `scripts/`, `references/`, `assets/`.
 
-`FORGE.json` is a SkillForge export receipt (score/version audit) — keep it or
+`SIGIL.json` is a Sigil export receipt (score/version audit) — keep it or
 drop it; harnesses ignore it.
 """

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 
-from skillforge.llm import LLMClient
-from skillforge.models import RunScore
+from sigil.llm import LLMClient
+from sigil.models import RunScore
 
 
 IMPROVE_SYSTEM = """You improve Agent Skills (SKILL.md) using evaluation evidence.

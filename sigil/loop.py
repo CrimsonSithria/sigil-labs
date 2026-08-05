@@ -5,11 +5,11 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-from skillforge.improve import improve_skill
-from skillforge.llm import LLMClient
-from skillforge.models import RunScore
-from skillforge.runner import run_lab
-from skillforge.store import LabStore
+from sigil.improve import improve_skill
+from sigil.llm import LLMClient
+from sigil.models import RunScore
+from sigil.runner import run_lab
+from sigil.store import LabStore
 
 
 @dataclass
@@ -32,7 +32,7 @@ def tune_lab(
     store.require_locked()
 
     if max_rounds is None:
-        max_rounds = int(os.environ.get("SKILLFORGE_MAX_ROUNDS") or 10)
+        max_rounds = int(os.environ.get("SIGIL_MAX_ROUNDS") or 10)
     if threshold is None:
         threshold = meta.ship_threshold
 

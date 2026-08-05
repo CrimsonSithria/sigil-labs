@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from skillforge.models import EvalCase
-from skillforge.store import LabStore, slugify
+from sigil.models import EvalCase
+from sigil.store import LabStore, slugify
 
 
 def test_slugify():
@@ -15,7 +15,7 @@ def test_slugify():
 
 
 def test_create_and_lock(tmp_path, monkeypatch):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path))
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path))
     store = LabStore("demo")
     store.create(
         description="demo skill",
@@ -45,7 +45,7 @@ def test_create_and_lock(tmp_path, monkeypatch):
 
 
 def test_export(tmp_path, monkeypatch):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path / "home"))
     store = LabStore("exp")
     store.create(skill_md="---\nname: exp\ndescription: d\n---\n\nBody\n")
     store.write_cases([EvalCase(id="c1", prompt="p", assertions=["a"])])
@@ -53,7 +53,7 @@ def test_export(tmp_path, monkeypatch):
     out = store.export_package(tmp_path / "out")
     assert (out / "SKILL.md").is_file()
     assert (out / "evals" / "cases.jsonl").is_file()
-    forge = json.loads((out / "FORGE.json").read_text())
+    forge = json.loads((out / "SIGIL.json").read_text())
     assert forge["name"] == "exp"
     install = (out / "INSTALL.md").read_text(encoding="utf-8")
     assert "Claude Code" in install

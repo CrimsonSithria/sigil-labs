@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 
-from skillforge.llm import LLMClient
-from skillforge.store import slugify
+from sigil.llm import LLMClient
+from sigil.store import slugify
 
 
 DRAFT_SYSTEM = """You write Agent Skills (SKILL.md files) for AI coding agents.

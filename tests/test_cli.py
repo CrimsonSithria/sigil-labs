@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from skillforge.cli import main
+from sigil.cli import main
 
 FIXTURE = Path(__file__).parent / "fixtures" / "code-reviewer"
 
 
 def test_cli_dry_run(tmp_path, monkeypatch):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path))
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path))
     rc = main(["--home", str(tmp_path), "dry-run", "fixture-code-reviewer", "--max-rounds", "1"])
     assert rc == 0
     labs = list((tmp_path / "labs").iterdir())
@@ -16,14 +16,14 @@ def test_cli_dry_run(tmp_path, monkeypatch):
 
 
 def test_cli_list_empty(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path))
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path))
     rc = main(["--home", str(tmp_path), "list"])
     assert rc == 0
     assert "no labs" in capsys.readouterr().out
 
 
 def test_cli_import_fixture(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path))
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path))
     rc = main(["--home", str(tmp_path), "import", str(FIXTURE)])
     assert rc == 0
     out = capsys.readouterr().out
@@ -32,17 +32,17 @@ def test_cli_import_fixture(tmp_path, monkeypatch, capsys):
 
 
 def test_cli_doctor(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path))
-    monkeypatch.delenv("SKILLFORGE_API_KEY", raising=False)
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path))
+    monkeypatch.delenv("SIGIL_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-    monkeypatch.setenv("SKILLFORGE_BASE_URL", "https://example.test/v1")
-    monkeypatch.setenv("SKILLFORGE_MODEL", "test-model")
-    monkeypatch.setenv("SKILLFORGE_JUDGE_MODEL", "judge-model")
+    monkeypatch.setenv("SIGIL_BASE_URL", "https://example.test/v1")
+    monkeypatch.setenv("SIGIL_MODEL", "test-model")
+    monkeypatch.setenv("SIGIL_JUDGE_MODEL", "judge-model")
     rc = main(["--home", str(tmp_path), "doctor"])
     assert rc == 0
     out = capsys.readouterr().out
-    assert "skillforge doctor" in out
+    assert "sigil doctor" in out
     assert "api_key:  no" in out
     assert "base_url: https://example.test/v1" in out
     assert "model:    test-model" in out
@@ -52,7 +52,7 @@ def test_cli_doctor(tmp_path, monkeypatch, capsys):
 
 
 def test_cli_export_install_md(tmp_path, monkeypatch):
-    monkeypatch.setenv("SKILLFORGE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path / "home"))
     rc = main(["--home", str(tmp_path / "home"), "import", str(FIXTURE), "--name", "code-reviewer"])
     assert rc == 0
     out_dir = tmp_path / "dist" / "code-reviewer"
@@ -76,4 +76,4 @@ def test_cli_export_install_md(tmp_path, monkeypatch):
     assert "~/.codex/skills/" in install
     assert ".cursor/skills/" in install
     assert (out_dir / "SKILL.md").is_file()
-    assert (out_dir / "FORGE.json").is_file()
+    assert (out_dir / "SIGIL.json").is_file()

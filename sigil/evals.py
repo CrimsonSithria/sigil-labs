@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 import re
 
-from skillforge.llm import LLMClient
-from skillforge.models import EvalCase
+from sigil.llm import LLMClient
+from sigil.models import EvalCase
 
 
 EVAL_SYSTEM = """You design evaluation cases for Agent Skills.

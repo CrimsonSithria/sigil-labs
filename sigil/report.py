@@ -5,8 +5,8 @@ from __future__ import annotations
 import html
 import json
 
-from skillforge.models import RunScore
-from skillforge.store import LabStore
+from sigil.models import RunScore
+from sigil.store import LabStore
 
 
 def build_report(store: LabStore, score: RunScore | None = None) -> str:
@@ -56,7 +56,7 @@ def build_report(store: LabStore, score: RunScore | None = None) -> str:
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>SkillForge · {html.escape(meta.name)}</title>
+<title>Sigil · {html.escape(meta.name)}</title>
 <style>
   :root {{
     --bg: #0b0d10;
@@ -117,7 +117,7 @@ def build_report(store: LabStore, score: RunScore | None = None) -> str:
   <div class="wrap">
     <div class="badge">{html.escape(badge)}</div>
     <h1>{html.escape(meta.name)}</h1>
-    <p class="sub">{html.escape(meta.description or 'SkillForge lab report')} · threshold {meta.ship_threshold} · best v{meta.best_version}</p>
+    <p class="sub">{html.escape(meta.description or 'Sigil lab report')} · threshold {meta.ship_threshold} · best v{meta.best_version}</p>
 
     <div class="grid">
       <div class="card"><div class="label">With skill</div><div class="value">{with_mean:.1f}</div></div>
@@ -134,7 +134,7 @@ def build_report(store: LabStore, score: RunScore | None = None) -> str:
         </tr>
       </thead>
       <tbody>
-        {rows or '<tr><td colspan="5" class="muted">No run data yet. Run skillforge run.</td></tr>'}
+        {rows or '<tr><td colspan="5" class="muted">No run data yet. Run sigil run.</td></tr>'}
       </tbody>
     </table>
 
@@ -144,7 +144,7 @@ def build_report(store: LabStore, score: RunScore | None = None) -> str:
     </ul>
     <p class="muted" style="margin-top:0.75rem">Versions on disk: {', '.join(f'v{v}' for v in versions) or 'none'}</p>
 
-    <footer>SkillForge · Crimson Horizon · local lab report · evidence over vibes</footer>
+    <footer>Sigil · Crimson Horizon · local lab report · evidence over vibes</footer>
   </div>
 </body>
 </html>

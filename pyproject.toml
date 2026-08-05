@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "skillforge"
+name = "sigil"
 version = "0.1.0"
 description = "Lab-tested Agent Skills: draft, lock evals, score, improve, export"
 readme = "README.md"
@@ -16,11 +16,11 @@ dependencies = []
 dev = ["pytest>=8.0"]
 
 [project.scripts]
-skillforge = "skillforge.cli:main"
+sigil = "sigil.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["skillforge*"]
+include = ["sigil*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

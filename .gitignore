@@ -9,7 +9,9 @@ build/
 .ruff_cache/
 .venv/
 venv/
+.sigil/
 .skillforge/
+.maat/
 .env
 .DS_Store
 *.html

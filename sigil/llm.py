@@ -32,20 +32,20 @@ def _env(name: str, *fallbacks: str, default: str = "") -> str:
 
 
 def config_from_env() -> dict[str, str]:
-    api_key = _env("SKILLFORGE_API_KEY", "OPENAI_API_KEY", "DEEPSEEK_API_KEY")
+    api_key = _env("SIGIL_API_KEY", "OPENAI_API_KEY", "DEEPSEEK_API_KEY")
     base_url = _env(
-        "SKILLFORGE_BASE_URL",
+        "SIGIL_BASE_URL",
         "OPENAI_BASE_URL",
         "DEEPSEEK_BASE_URL",
         default="https://api.openai.com/v1",
     ).rstrip("/")
     model = _env(
-        "SKILLFORGE_MODEL",
+        "SIGIL_MODEL",
         "OPENAI_MODEL",
         "DEEPSEEK_MODEL",
         default="gpt-4o-mini",
     )
-    judge = _env("SKILLFORGE_JUDGE_MODEL", default=model)
+    judge = _env("SIGIL_JUDGE_MODEL", default=model)
     return {
         "api_key": api_key,
         "base_url": base_url,
@@ -82,8 +82,8 @@ class LLMClient:
 
         if not self.api_key:
             raise LLMError(
-                "No API key. Set SKILLFORGE_API_KEY or OPENAI_API_KEY "
-                "(or use --mock / skillforge dry-run)."
+                "No API key. Set SIGIL_API_KEY or OPENAI_API_KEY "
+                "(or use --mock / sigil dry-run)."
             )
 
         use_model = model or self.model
@@ -142,7 +142,7 @@ class LLMClient:
                 name = "code-reviewer"
             content = (
                 f"---\nname: {name}\n"
-                "description: Mock skill for offline SkillForge runs. "
+                "description: Mock skill for offline Sigil runs. "
                 "Use when reviewing diffs or testing the lab.\n---\n\n"
                 "# Instructions\n\n"
                 "Read the whole input before judging.\n"
