@@ -95,7 +95,14 @@ code-reviewer/
 4. **Ship threshold.** Tuning stops when score ≥ target (default 90) or max rounds hit.
 5. **Portable export.** Standard Agent Skills package + `SIGIL.json` receipt + `INSTALL.md`.
 
-## CLI reference
+## How the CLI works
+
+Lifecycle (one lab = one skill slug under `$SIGIL_HOME/labs/<name>/`):
+
+```text
+create / import  →  draft-evals  →  lock-evals  →  run  →  tune  →  export / report
+     SKILL.md         cases.jsonl     immutable      score     improve     package
+```
 
 | Command | Purpose |
 |---------|---------|
@@ -112,6 +119,21 @@ code-reviewer/
 | `sigil report <name>` | HTML report |
 | `sigil dry-run <name>` | Offline mock pipeline |
 | `sigil doctor` | Config health |
+| `sigil setup` | Write `cloud.md` + `AGENTS.md`/`agent.md`; install harness skills |
+
+### Install also refreshes docs + agent skills
+
+```bash
+pip install -e ".[dev]"   # post-install hook updates docs + skills
+# or anytime:
+sigil setup               # repo + ~/.sigil docs, and ~/.claude/skills/sigil*
+sigil setup --skills-only
+```
+
+Bundled skills for agents/harnesses:
+
+- **`sigil`** — how to operate the CLI
+- **`sigil-create-skill`** — create/import/tune a new skill *with* Sigil
 
 ## Development
 

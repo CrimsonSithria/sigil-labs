@@ -86,14 +86,40 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("doctor", help="Print config health (home, labs, API, model)")
 
+    p = sub.add_parser(
+        "setup",
+        help="Write cloud.md + AGENTS.md/agent.md and install harness skills",
+    )
+    p.add_argument(
+        "--path",
+        default=None,
+        help="Directory to write docs into (default: sigil repo or cwd)",
+    )
+    p.add_argument(
+        "--no-skills",
+        action="store_true",
+        help="Skip installing bundled skills into ~/.claude/skills etc.",
+    )
+    p.add_argument(
+        "--skills-only",
+        action="store_true",
+        help="Only install harness skills, do not rewrite docs",
+    )
+
     args = parser.parse_args(argv)
     if args.home:
         os.environ["SIGIL_HOME"] = args.home
 
-    # doctor needs no LLM client
+    # no-LLM commands
     if args.cmd == "doctor":
         try:
             return run_doctor()
+        except Exception as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+    if args.cmd == "setup":
+        try:
+            return cmd_setup(args)
         except Exception as e:
             print(f"error: {e}", file=sys.stderr)
             return 1
@@ -129,6 +155,36 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
+    return 0
+
+
+def cmd_setup(args: argparse.Namespace) -> int:
+    from sigil.setup_docs import install_bundled_skills, run_setup, write_docs
+
+    if args.skills_only:
+        paths = install_bundled_skills()
+        print(f"installed {len(paths)} skill copies into harness skill dirs")
+        for p in paths[:12]:
+            print(f"  {p}")
+        if len(paths) > 12:
+            print(f"  … +{len(paths) - 12} more")
+        return 0
+
+    path = Path(args.path).resolve() if args.path else None
+    result = run_setup(path=path, skills=not args.no_skills, home_docs=True)
+    print("sigil setup")
+    print("  targets:")
+    for t in result["targets"]:
+        print(f"    {t}")
+    print(f"  docs written: {len(result['docs'])}")
+    for d in result["docs"]:
+        print(f"    {d}")
+    if not args.no_skills:
+        print(f"  harness skills: {len(result['skills'])} installs")
+        for s in result["skills"][:8]:
+            print(f"    {s}")
+        if len(result["skills"]) > 8:
+            print(f"    … +{len(result['skills']) - 8} more")
     return 0
 
 

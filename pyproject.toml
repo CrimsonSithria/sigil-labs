@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sigil"
-version = "0.1.0"
-description = "Lab-tested Agent Skills: draft, lock evals, score, improve, export"
+version = "0.1.1"
+description = "Sigil — lab-tested Agent Skills (create, eval, tune, export)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -21,6 +21,12 @@ sigil = "sigil.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["sigil*"]
+
+[tool.setuptools.package-data]
+sigil = [
+  "templates/*.md",
+  "skills/*/SKILL.md",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
