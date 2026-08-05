@@ -6,7 +6,7 @@ import json
 import os
 import threading
 import uuid
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -289,11 +289,7 @@ def drain(
                 futures[fut] = job.id
             if not futures:
                 break
-            # wait for at least one
-            done_set, _ = __import__("concurrent.futures").wait(
-                futures.keys(),
-                return_when=__import__("concurrent.futures").FIRST_COMPLETED,
-            )
+            done_set, _ = wait(futures.keys(), return_when=FIRST_COMPLETED)
             for fut in done_set:
                 job = fut.result()
                 q.update(job)
