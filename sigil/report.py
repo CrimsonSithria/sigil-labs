@@ -144,7 +144,7 @@ def build_report(store: LabStore, score: RunScore | None = None) -> str:
     </ul>
     <p class="muted" style="margin-top:0.75rem">Versions on disk: {', '.join(f'v{v}' for v in versions) or 'none'}</p>
 
-    <footer>Sigil · Crimson Horizon · local lab report · evidence over vibes</footer>
+    <footer>Sigil · Crimson Horizon · local lab report. Dry-run scores are scripted. Live scores are one model grading another on the locked cases.</footer>
   </div>
 </body>
 </html>

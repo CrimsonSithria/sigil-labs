@@ -1,18 +1,32 @@
 # Sigil
 
-**Lab-tested sigils for AI agents.**
+**A local lab for Agent Skills.**
 
-A *sigil* is a sealed `SKILL.md` — instructions that bind an agent to one job. Sigil is the local lab that drafts them, locks evals, scores **with vs without**, and only ships versions the evidence backs.
+A *sigil* is a `SKILL.md` plus a locked eval set. Sigil drafts the skill, freezes the cases, scores the model with the skill and without it, and can rewrite the skill until a threshold. You decide whether that score is good enough to keep.
 
-Crimson Horizon. Local-first. Your sigils stay on disk.
+Crimson Horizon. Local-first. Labs stay on disk under `~/.sigil`.
+
+## What a score means
+
+`sigil dry-run` and `sigil --mock` never call a model. The offline judge floors the with-skill side at 70 and caps the baseline at 55, so the lift is scripted. Use that path to check the CLI.
+
+`sigil run` and `sigil tune` call an OpenAI-compatible API. One model answers the case. One model grades it — the same model, unless you set `SIGIL_JUDGE_MODEL`. The grader is told which side had the skill. The default draft is 3 cases. A case counts as passing at 70. The lab marks ship-ready when the with-skill mean reaches 90. That is a score on a small locked set, not a held-out proof that the skill helps.
 
 ## Install
 
+From a checkout of this repo:
+
 ```bash
-cd ~/Desktop/sigil
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
 ```
+
+`pip install` only installs the package. It does not write agent docs or copy skills into Claude, Codex, or Grok. Run `sigil setup` when you want that.
+
+The command is `sigil`. The Python distribution name is **`sigil-labs`**. The name `sigil` on PyPI is a different project (Joshua Ginsberg's outbound gateway for AWS API calls, [j00bar/sigil](https://github.com/j00bar/sigil)).
+
+Source: [github.com/CrimsonSithria/sigil-labs](https://github.com/CrimsonSithria/sigil-labs)
 
 ## Configure
 
@@ -61,10 +75,10 @@ sigil report code-reviewer
 Import an existing skill:
 
 ```bash
-sigil import ~/.claude/skills/bytemd-prod-health-check --name bytemd-prod-health-check
-sigil draft-evals bytemd-prod-health-check
-sigil lock-evals bytemd-prod-health-check
-sigil run bytemd-prod-health-check
+sigil import ~/.claude/skills/my-skill --name my-skill
+sigil draft-evals my-skill
+sigil lock-evals my-skill
+sigil run my-skill
 ```
 
 ## Lab layout
@@ -87,7 +101,7 @@ code-reviewer/
 └── report.html
 ```
 
-## Product rules (the evidence gate)
+## Product rules
 
 1. **Eval contract is fixed.** Once locked, cases do not change during tuning.
 2. **Baseline is the base model.** Every score includes with-skill and without-skill.
@@ -146,12 +160,12 @@ Env: `SIGIL_QUEUE_WORKERS` (default 4), `SIGIL_CASE_WORKERS` (default 2).
 
 Jobs live in `$SIGIL_HOME/queue/jobs.json`.
 
-### Install also refreshes docs + agent skills
+### Docs and harness skills
+
+`sigil setup` writes `cloud.md`, `AGENTS.md`, and `agent.md`, and copies the bundled skills into the harness skill directories. Those markdown files are machine-local. Do not commit them.
 
 ```bash
-pip install -e ".[dev]"   # post-install hook updates docs + skills
-# or anytime:
-sigil setup               # repo + ~/.sigil docs, and ~/.claude/skills/sigil*
+sigil setup
 sigil setup --skills-only
 ```
 
@@ -167,10 +181,6 @@ pip install -e ".[dev]"
 pytest -q
 sigil dry-run fixture-code-reviewer
 ```
-
-## Org
-
-Private repo: [CrimsonSithria/sigil-labs](https://github.com/CrimsonSithria/sigil-labs)
 
 ## License
 

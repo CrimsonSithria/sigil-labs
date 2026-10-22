@@ -3,14 +3,18 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sigil"
-version = "0.1.2"
-description = "Sigil — lab-tested Agent Skills (create, eval, tune, export)"
+name = "sigil-labs"
+version = "0.1.3"
+description = "Local lab for Agent Skills: lock evals, score with vs without, tune, export"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Crimson Horizon" }]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/CrimsonSithria/sigil-labs"
+Repository = "https://github.com/CrimsonSithria/sigil-labs"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sigil.setup_docs import install_bundled_skills, write_docs
+from sigil.setup_docs import discover_repo_root, install_bundled_skills, write_docs
 from sigil.cli import main
 
 
@@ -18,6 +18,19 @@ def test_write_docs(tmp_path: Path):
     agents = (tmp_path / "AGENTS.md").read_text()
     assert "sigil create" in agents
     assert (tmp_path / "agent.md").read_text() == agents
+    blob = cloud + agents
+    assert "/Users/" not in blob
+    assert ".venv" not in blob
+    assert "package install" not in blob
+    assert "CLI: `sigil`" in blob or "CLI: `python -m sigil.cli`" in blob
+
+
+def test_discover_repo_root():
+    root = discover_repo_root(Path(__file__).resolve().parent)
+    assert root is not None
+    text = (root / "pyproject.toml").read_text()
+    assert 'name = "sigil-labs"' in text
+    assert "sigil.cli:main" in text
 
 
 def test_install_bundled_skills(tmp_path: Path):

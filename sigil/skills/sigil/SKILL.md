@@ -5,7 +5,7 @@ description: >
   draft and lock evals, score with vs without skill, tune until ship threshold,
   export portable packages. Use whenever the user mentions Sigil, skill evals,
   skill lab, proving a skill, skill lift, draft-evals, lock-evals, or wants
-  evidence that a skill improves a model. Prefer this over hand-waving skill quality.
+  a with-vs-without score for a skill. Prefer a live `sigil run` over a dry-run number or an unscored SKILL.md.
 ---
 
 # Sigil — use the lab
@@ -23,6 +23,8 @@ sigil doctor
 ```
 
 Need API for live runs (`SIGIL_API_KEY` or OpenAI/DeepSeek key). Offline: `sigil --mock` / `sigil dry-run`.
+
+Offline scores are scripted: the mock judge floors the with-skill side at 70 and caps the baseline at 55. Do not report that lift. A live `sigil run` is one model answering and one model grading (same model unless `SIGIL_JUDGE_MODEL` is set). The grader sees which side had the skill. Default draft is 3 cases.
 
 ## Commands you will run
 

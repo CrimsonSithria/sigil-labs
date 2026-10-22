@@ -1,10 +1,9 @@
-"""Write cloud.md + AGENTS.md and install harness skills (post-install / sigil setup)."""
+"""Write cloud.md + AGENTS.md and install harness skills (`sigil setup` only)."""
 
 from __future__ import annotations
 
 import os
 import shutil
-import sys
 from datetime import datetime, timezone
 from importlib import resources
 from pathlib import Path
@@ -17,7 +16,10 @@ def _package_root() -> Path:
 
 
 def _cli_path() -> str:
-    return shutil.which("sigil") or f"{sys.executable} -m sigil.cli"
+    """Stable command string. Never an absolute interpreter path."""
+    if shutil.which("sigil"):
+        return "sigil"
+    return "python -m sigil.cli"
 
 
 def _render(template: str) -> str:
@@ -102,13 +104,14 @@ def install_bundled_skills(roots: list[Path] | None = None) -> list[str]:
 
 
 def discover_repo_root(start: Path | None = None) -> Path | None:
-    """Walk up for a Sigil checkout (pyproject name sigil)."""
+    """Walk up for a Sigil checkout (console script points at sigil.cli)."""
     cur = (start or Path.cwd()).resolve()
     for _ in range(8):
         py = cur / "pyproject.toml"
-        if py.is_file():
+        cli = cur / "sigil" / "cli.py"
+        if py.is_file() and cli.is_file():
             text = py.read_text(encoding="utf-8", errors="replace")
-            if 'name = "sigil"' in text or "name = 'sigil'" in text:
+            if "sigil.cli:main" in text:
                 return cur
         if cur.parent == cur:
             break
@@ -161,14 +164,3 @@ def run_setup(
         results["skills"] = install_bundled_skills()
 
     return results
-
-
-def post_install_hook() -> None:
-    """Called after pip install/develop — refresh home docs + harness skills."""
-    try:
-        # Prefer writing into the source checkout when editable-installed
-        root = _package_root().parent
-        path = root if (root / "pyproject.toml").is_file() else None
-        run_setup(path=path, skills=True, home_docs=True)
-    except Exception as e:
-        print(f"sigil: post-install setup warning: {e}", file=sys.stderr)

@@ -81,6 +81,8 @@ sigil --mock run <slug>
 sigil dry-run <slug>
 ```
 
+Mock and dry-run scores are scripted (with-skill floored at 70, baseline capped at 55). Use them to check the CLI. Do not report that lift. A number you can cite comes from `sigil run` without `--mock`.
+
 ## Writing a good create description
 
 Include:
@@ -109,7 +111,7 @@ If live `draft-evals` returns invalid JSON, retry once; fall back to `--mock` dr
 
 - [ ] Lab exists under `$SIGIL_HOME/labs/<slug>/`
 - [ ] Evals locked
-- [ ] At least one `run` with reported scores
+- [ ] At least one live `sigil run` (not `--mock` or dry-run) if you report a score
 - [ ] Export dir with `SKILL.md` + `SIGIL.json` + `INSTALL.md`
 - [ ] User told score, lift, and install path for their harness
 

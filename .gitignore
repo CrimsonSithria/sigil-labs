@@ -12,7 +12,13 @@ venv/
 .sigil/
 .skillforge/
 .maat/
+.agentforest/
 .env
+
+# Written by `sigil setup`. Machine-local. Do not commit.
+/AGENTS.md
+/agent.md
+/cloud.md
 .DS_Store
 *.html
 !docs/**/*.html
