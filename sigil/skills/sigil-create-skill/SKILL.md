@@ -18,7 +18,7 @@ Ship a **lab-tested** sigil: `SKILL.md` + locked evals + score (and preferably t
 ## Preconditions
 
 1. `sigil doctor` — note API key / mock.
-2. If missing CLI: install from repo (`pip install -e ".[dev]"`) then `sigil setup --skills`.
+2. If missing CLI: install from repo (`pip install -e ".[dev]"`) then `sigil setup`.
 3. Load sibling skill **`sigil`** for full command reference.
 
 ## Path A — brand new skill

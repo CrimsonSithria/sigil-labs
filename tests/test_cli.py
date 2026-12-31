@@ -77,3 +77,25 @@ def test_cli_export_install_md(tmp_path, monkeypatch):
     assert ".cursor/skills/" in install
     assert (out_dir / "SKILL.md").is_file()
     assert (out_dir / "SIGIL.json").is_file()
+
+
+def test_cli_report_open(tmp_path, monkeypatch):
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path))
+    opened: list[str] = []
+    monkeypatch.setattr("sigil.cli.webbrowser.open", lambda url: opened.append(url) or True)
+    rc = main(["--home", str(tmp_path), "import", str(FIXTURE), "--name", "rep-test"])
+    assert rc == 0
+    rc = main(["--home", str(tmp_path), "report", "rep-test", "--open"])
+    assert rc == 0
+    assert len(opened) == 1
+    assert opened[0].startswith("file://")
+    assert opened[0].endswith("/rep-test/report.html")
+
+
+def test_cli_import_file_custom_name(tmp_path, monkeypatch):
+    monkeypatch.setenv("SIGIL_HOME", str(tmp_path / "home"))
+    src = tmp_path / "custom.md"
+    src.write_text("---\ndescription: Custom test skill\n---\n\nDo work.\n", encoding="utf-8")
+    rc = main(["--home", str(tmp_path / "home"), "import", str(src), "--name", "my-skill"])
+    assert rc == 0
+    assert (tmp_path / "home" / "labs" / "my-skill" / "SKILL.md").is_file()

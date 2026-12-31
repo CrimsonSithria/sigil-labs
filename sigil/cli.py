@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import sys
+import webbrowser
 from pathlib import Path
 
 from sigil import __version__
@@ -153,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("report", help="Write HTML report")
     p.add_argument("name")
-    p.add_argument("--open", action="store_true", help="Open report in browser (macOS)")
+    p.add_argument("--open", action="store_true", help="Open report in browser")
 
     p = sub.add_parser("dry-run", help="Full offline pipeline on a lab (mock LLM)")
     p.add_argument("name")
@@ -304,7 +305,7 @@ def cmd_import(args: argparse.Namespace) -> int:
         name = args.name or path.name
     else:
         content = path.read_text(encoding="utf-8")
-        name = args.name or path.parent.name if path.name == "SKILL.md" else path.stem
+        name = args.name or (path.parent.name if path.name == "SKILL.md" else path.stem)
 
     skill_md = skill_from_import(content, name=name)
     fm = parse_skill_frontmatter(skill_md)
@@ -541,7 +542,7 @@ def cmd_report(args: argparse.Namespace) -> int:
     path = write_report(store)
     print(path)
     if args.open:
-        os.system(f'open "{path}"')  # noqa: S605 — local path only
+        webbrowser.open(Path(path).resolve().as_uri())
     return 0
 
 

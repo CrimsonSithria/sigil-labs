@@ -14,6 +14,8 @@ venv/
 .maat/
 .agentforest/
 .env
+.env.*
+!.env.example
 
 # Written by `sigil setup`. Machine-local. Do not commit.
 /AGENTS.md

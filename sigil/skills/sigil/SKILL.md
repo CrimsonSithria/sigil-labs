@@ -39,7 +39,7 @@ Offline scores are scripted: the mock judge floors the with-skill side at 70 and
 | Status | `sigil list` · `sigil status <slug>` |
 | Export | `sigil export <slug> --out <dir>` |
 | Report | `sigil report <slug> [--open]` |
-| Docs/skills install | `sigil setup [--path .] [--skills]` |
+| Docs/skills install | `sigil setup [--path .] [--no-skills] [--skills-only]` |
 | Queue add | `sigil queue add <labs…> [--job run\|tune\|full]` |
 | Queue drain | `sigil queue drain --workers N` |
 | Batch parallel | `sigil batch <labs…> --workers N` |

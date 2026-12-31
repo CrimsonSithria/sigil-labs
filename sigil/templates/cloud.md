@@ -47,7 +47,7 @@ After `sigil export <name> --out ./dist/<name>`, copy the directory:
 | opencode | `~/.config/opencode/skills/<name>/` | `.opencode/skills/<name>/` |
 | Grok | `~/.grok/skills/<name>/` | `.grok/skills/<name>/` |
 
-Bundled **how-to** skills (installed by `sigil setup --skills`):
+Bundled **how-to** skills (installed by `sigil setup` or `sigil setup --skills-only`):
 
 | Skill | Purpose |
 |-------|---------|

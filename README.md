@@ -17,6 +17,8 @@ Crimson Horizon. Local-first. Labs stay on disk under `~/.sigil`.
 From a checkout of this repo:
 
 ```bash
+git clone https://github.com/CrimsonSithria/sigil-labs.git
+cd sigil-labs
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
